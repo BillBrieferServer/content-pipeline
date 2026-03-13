@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body style="font-family: Georgia, serif; max-width: 700px; margin: 0 auto; padding: 20px; color: #1a1a1a;">
+
+<h1 style="font-family: Georgia, serif; color: #1a1a1a; margin-bottom: 4px;">The County Desk</h1>
+<p style="color: #666; font-size: 14px; margin-top: 0;">
+  {{ date }} &middot; {{ total_items }} item{{ 's' if total_items != 1 else '' }} today
+</p>
+<hr style="border: 1px solid #e0e0e0;">
+
+{% for category, items in grouped.items() %}
+<h2 style="color: #2E75B6; font-size: 18px; text-transform: capitalize; margin-top: 30px;">
+  {{ category | replace('_', ' ') }}
+</h2>
+
+{% for item in items %}
+<div style="border-left: 3px solid #2E75B6; padding-left: 16px; margin-bottom: 40px;">
+
+  <p style="color: #999; font-size: 11px; margin-bottom: 8px;">
+    Source: {{ item.source_name }}
+    {% if item.published_at %} &middot; {{ item.published_at.strftime('%b %d') if item.published_at }}{% endif %}
+    {% if item.source_url %} &middot; <a href="{{ item.source_url }}" style="color: #2E75B6;">Original article</a>{% endif %}
+  </p>
+
+  {% if item.formats.get('linkedin_short') %}
+  {% set ls = item.formats['linkedin_short'] %}
+  <h3 style="font-size: 15px; color: #333; margin-bottom: 4px;">LinkedIn Short Post</h3>
+  <p style="font-weight: bold; margin-bottom: 2px;">{{ ls.headline }}</p>
+  {% if item.image_path %}
+  <img src="cid:img_{{ item.processed_item_id }}" alt="{{ ls.headline }}"
+       style="width: 100%; max-width: 600px; border-radius: 4px; margin: 8px 0;" />
+  {% endif %}
+  <p style="color: #555; font-style: italic; margin-bottom: 4px;">{{ ls.hook }}</p>
+  <div style="background: #f7f7f7; padding: 12px 16px; font-size: 14px; line-height: 1.5; white-space: pre-wrap;">{{ ls.body }}</div>
+  <br>
+  {% endif %}
+
+  {% if item.formats.get('linkedin_newsletter') %}
+  {% set ln = item.formats['linkedin_newsletter'] %}
+  <h3 style="font-size: 15px; color: #333; margin-bottom: 4px;">Newsletter Segment</h3>
+  <p style="font-weight: bold; margin-bottom: 2px;">{{ ln.headline }}</p>
+  <p style="color: #555; font-style: italic; margin-bottom: 4px;">{{ ln.hook }}</p>
+  <div style="background: #f7f7f7; padding: 12px 16px; font-size: 14px; line-height: 1.5; white-space: pre-wrap;">{{ ln.body }}</div>
+  <br>
+  {% endif %}
+
+  {% if item.formats.get('email_outreach') %}
+  {% set eo = item.formats['email_outreach'] %}
+  <h3 style="font-size: 15px; color: #333; margin-bottom: 4px;">
+    Email Outreach &middot; <span style="color: #2E75B6;">{{ eo.target_audience }}</span>
+  </h3>
+  <p style="font-weight: bold; margin-bottom: 2px;">Subject: {{ eo.headline }}</p>
+  <p style="color: #555; font-style: italic; margin-bottom: 4px;">{{ eo.hook }}</p>
+  <div style="background: #f7f7f7; padding: 12px 16px; font-size: 14px; line-height: 1.5; white-space: pre-wrap;">{{ eo.body }}</div>
+  {% endif %}
+
+</div>
+{% endfor %}
+{% endfor %}
+
+<hr style="border: 1px solid #e0e0e0;">
+<p style="color: #999; font-size: 11px;">
+  Pipeline: {{ stats.sources }} sources checked &middot; {{ stats.discovered }} discovered &middot;
+  {{ stats.processed }} processed &middot; {{ stats.discarded }} discarded<br>
+  Data purges nightly after 7 days. Fingerprints retained permanently.<br>
+  Reply to flag issues or request changes.
+</p>
+
+</body>
+</html>
